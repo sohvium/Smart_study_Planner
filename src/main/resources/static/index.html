@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Study Planner</title>
+
+  <style>
+
+    *{
+        margin:0;
+        padding:0;
+        box-sizing:border-box;
+    }
+
+    body{
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #ff758c, #ff7eb3, #a18cd1);
+        min-height:100vh;
+        padding:30px;
+    }
+
+    h1{
+        text-align:center;
+        color:white;
+        margin-bottom:30px;
+        font-size:40px;
+    }
+
+    .container{
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        gap:20px;
+    }
+
+    .card{
+        background:white;
+        border-radius:20px;
+        padding:25px;
+        box-shadow:0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    h2{
+        margin-bottom:15px;
+        color:#333;
+    }
+
+    input, select{
+        width:100%;
+        padding:12px;
+        margin-top:10px;
+        border:1px solid #ccc;
+        border-radius:10px;
+        outline:none;
+    }
+
+    button{
+        margin-top:15px;
+        width:100%;
+        padding:12px;
+        border:none;
+        border-radius:10px;
+        background:#a18cd1;
+        color:white;
+        font-size:16px;
+        cursor:pointer;
+    }
+
+    button:hover{
+        background:#8c6dd7;
+    }
+
+    .task-item{
+        background:#f7f7f7;
+        padding:12px;
+        margin-top:10px;
+        border-radius:10px;
+    }
+
+    .HIGH{
+        border-left:6px solid red;
+    }
+
+    .MEDIUM{
+        border-left:6px solid orange;
+    }
+
+    .LOW{
+        border-left:6px solid green;
+    }
+
+    .calendar{
+        margin-top:20px;
+        display:grid;
+        grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
+        gap:15px;
+    }
+
+    .day{
+        background:white;
+        border-radius:15px;
+        padding:15px;
+        box-shadow:0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .date{
+        font-size:18px;
+        font-weight:bold;
+        margin-bottom:10px;
+        color:#444;
+    }
+
+    .schedule-task{
+        color:white;
+        padding:10px;
+        margin-top:10px;
+        border-radius:10px;
+    }
+
+    .schedule-task.HIGH{
+        background:#ff4d4d;
+    }
+
+    .schedule-task.MEDIUM{
+        background:#ff9800;
+    }
+
+    .schedule-task.LOW{
+        background:#4CAF50;
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+<h1>📘 Smart Study Planner</h1>
+
+<div class="container">
+
+  <!-- ADD TASK -->
+  <div class="card">
+
+    <h2>➕ Add Task</h2>
+
+    <input id="title" placeholder="Task Title">
+
+    <input id="subject" placeholder="Subject">
+
+    <select id="priority">
+      <option>HIGH</option>
+      <option>MEDIUM</option>
+      <option>LOW</option>
+    </select>
+
+    <input id="hours" type="number" placeholder="Estimated Hours">
+
+    <input id="deadline" type="date">
+
+    <button onclick="addTask()">Add Task</button>
+
+  </div>
+
+  <!-- TASK LIST -->
+  <div class="card">
+
+    <h2>📚 Your Tasks</h2>
+
+    <div id="tasks"></div>
+
+  </div>
+
+</div>
+
+<!-- GENERATE -->
+<div class="card" style="margin-top:20px;">
+
+  <h2>⚡ Generate Smart Schedule</h2>
+
+  <input id="dailyHours"
+         type="number"
+         placeholder="Study Hours Per Day">
+
+  <button onclick="generate()">
+    Generate Schedule
+  </button>
+
+</div>
+
+<!-- CALENDAR -->
+<div id="schedule" class="calendar"></div>
+
+<script>
+
+  const base =
+      "http://localhost:8080/api/tasks";
+
+  // ADD TASK
+  function addTask() {
+
+      fetch(base, {
+
+          method: "POST",
+
+          headers: {
+              "Content-Type": "application/json"
+          },
+
+          body: JSON.stringify({
+
+              title:
+                  document.getElementById("title").value,
+
+              subject:
+                  document.getElementById("subject").value,
+
+              priority:
+                  document.getElementById("priority").value,
+
+              estimatedHours:
+                  parseInt(
+                      document.getElementById("hours").value
+                  ),
+
+              deadline:
+                  document.getElementById("deadline").value
+          })
+
+      })
+
+      .then(() => {
+
+          alert("✅ Task Added");
+
+          loadTasks();
+
+      })
+
+      .catch(err => {
+
+          console.log(err);
+
+          alert("Error Adding Task");
+
+      });
+  }
+
+  // LOAD TASKS
+  function loadTasks() {
+
+      fetch(base)
+
+      .then(res => res.json())
+
+      .then(data => {
+
+          let tasks =
+              document.getElementById("tasks");
+
+          tasks.innerHTML = "";
+
+          data.forEach(t => {
+
+              let div =
+                  document.createElement("div");
+
+              div.className =
+                  "task-item " + t.priority;
+
+              div.innerHTML = `
+                  <b>${t.title}</b><br>
+                  ${t.subject}<br>
+                  Priority: ${t.priority}<br>
+                  ⏰ ${t.estimatedHours} hrs<br>
+                  📅 ${t.deadline}
+              `;
+
+              tasks.appendChild(div);
+
+          });
+
+      })
+
+      .catch(err => {
+
+          console.log(err);
+
+      });
+  }
+
+  // GENERATE SCHEDULE
+  function generate() {
+
+      let hrs =
+          document.getElementById("dailyHours").value;
+
+      if (!hrs) {
+
+          alert("Enter hours per day");
+
+          return;
+      }
+
+      fetch(
+          "http://localhost:8080/api/tasks/schedule?hoursPerDay="
+          + hrs
+      )
+
+      .then(response => {
+
+          if (!response.ok) {
+              throw new Error("Server Error");
+          }
+
+          return response.json();
+      })
+
+      .then(data => {
+
+          console.log(data);
+
+          let schedule =
+              document.getElementById("schedule");
+
+          schedule.innerHTML = "";
+
+          // WARNING
+          if (data.message) {
+
+              alert(data.message);
+
+              return;
+          }
+
+          // NO DATA
+          if (data.length === 0) {
+
+              schedule.innerHTML =
+                  "<h2 style='color:white;'>No Schedule Generated</h2>";
+
+              return;
+          }
+
+          // GROUP BY DATE
+          let grouped = {};
+
+          data.forEach(item => {
+
+              if (!grouped[item.date]) {
+
+                  grouped[item.date] = [];
+              }
+
+              grouped[item.date].push(item);
+          });
+
+          // CREATE CALENDAR
+          Object.keys(grouped).sort().forEach(date => {
+
+              let day =
+                  document.createElement("div");
+
+              day.className = "day";
+
+              let html =
+                  `<div class="date">📅 ${date}</div>`;
+
+              grouped[date].forEach(task => {
+
+                  html += `
+                      <div class="schedule-task ${task.priority}">
+                          <b>${task.title}</b><br>
+                          ${task.subject}<br>
+                          ⏰ ${task.hours} hrs
+                      </div>
+                  `;
+              });
+
+              day.innerHTML = html;
+
+              schedule.appendChild(day);
+          });
+
+      })
+
+      .catch(error => {
+
+          console.log(error);
+
+          alert("Failed to Generate Schedule");
+      });
+  }
+
+  // INITIAL LOAD
+  loadTasks();
+
+</script>
+
+</body>
+</html>

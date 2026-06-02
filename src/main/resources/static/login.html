@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Study Planner - Login</title>
+
+  <style>
+
+    *{
+        margin:0;
+        padding:0;
+        box-sizing:border-box;
+    }
+
+    body{
+        font-family: Arial, sans-serif;
+        height:100vh;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+background: linear-gradient(135deg, #ff9a9e, #fad0c4, #fad0c4, #fbc2eb, #a18cd1);
+    }
+
+    .login-box{
+        width:350px;
+        background:white;
+        padding:40px;
+        border-radius:20px;
+        box-shadow:0 10px 30px rgba(0,0,0,0.2);
+        text-align:center;
+    }
+
+    .login-box h1{
+        margin-bottom:10px;
+        color:#333;
+    }
+
+    .login-box p{
+        color:gray;
+        margin-bottom:30px;
+        font-size:14px;
+    }
+
+    .input-box{
+        margin-bottom:20px;
+    }
+
+    .input-box input{
+        width:100%;
+        padding:12px;
+        border:1px solid #ccc;
+        border-radius:10px;
+        font-size:15px;
+        outline:none;
+        transition:0.3s;
+    }
+
+    .input-box input:focus{
+        border-color:#4facfe;
+        box-shadow:0 0 8px rgba(79,172,254,0.4);
+    }
+
+    button{
+        width:100%;
+        padding:12px;
+        border:none;
+        border-radius:10px;
+        background:#4facfe;
+        color:white;
+        font-size:16px;
+        cursor:pointer;
+        transition:0.3s;
+    }
+
+    button:hover{
+        background:#2196f3;
+    }
+
+    #msg{
+        margin-top:15px;
+        color:red;
+        font-size:14px;
+    }
+
+    .icon{
+        font-size:50px;
+        margin-bottom:15px;
+    }
+
+  </style>
+</head>
+<body>
+<div class="login-box">
+
+  <div class="icon">📘</div>
+
+  <h1>Smart Study Planner</h1>
+  <p>Plan smarter. Study better.</p>
+
+  <div class="input-box">
+    <input type="text" id="username" placeholder="Enter Username">
+  </div>
+
+  <div class="input-box">
+    <input type="password" id="password" placeholder="Enter Password">
+  </div>
+
+  <button onclick="login()">Login</button>
+
+  <p id="msg"></p>
+
+</div>
+
+<script>
+
+  function login() {
+
+      const user = document.getElementById("username").value;
+      const pass = document.getElementById("password").value;
+
+      fetch("http://localhost:8080/api/auth/login", {
+
+          method: "POST",
+
+          headers: {
+              "Content-Type": "application/json"
+          },
+
+          body: JSON.stringify({
+              username: user,
+              password: pass
+          })
+
+      })
+
+      .then(res => {
+
+          if (res.ok) {
+
+              localStorage.clear();
+
+              window.location.href = "index.html";
+
+          } else {
+
+              document.getElementById("msg").innerText =
+                  "❌ Invalid Username or Password";
+
+          }
+
+      })
+
+      .catch(err => {
+
+          document.getElementById("msg").innerText =
+              "⚠️ Cannot connect to server";
+
+      });
+
+  }
+
+</script>
+
+</body>
+</html>
